@@ -169,6 +169,43 @@ class ApiV2(ApiInterface):
             res = {"collection": []}
         return self._map_json_to_collection(res)
 
+    # ---- Artist page, similar tracks and stations (6.1.0) ----
+
+    @staticmethod
+    def artist_station_urn(user_id):
+        """System playlist of an artist's station
+        (soundcloud.com/discover/sets/artist-stations:{id})."""
+        return "soundcloud:system-playlists:artist-stations:%s" % user_id
+
+    @staticmethod
+    def track_station_urn(track_id):
+        """System playlist of a track's station
+        (soundcloud.com/discover/sets/track-stations:{id})."""
+        return "soundcloud:system-playlists:track-stations:%s" % track_id
+
+    def get_user(self, user_id):
+        """Raw user profile (username, avatar, banner, counters), or None."""
+        try:
+            res = self._do_request("/users/%s" % urllib.parse.quote(str(user_id)), {})
+        except Exception:
+            return None
+        if not isinstance(res, dict) or res.get("kind") != "user":
+            return None
+        return res
+
+    def user_section(self, user_id, section, limit=12):
+        """
+        One section of an artist page: "toptracks", "albums",
+        "playlists_without_albums" or "relatedartists". Returns an
+        ApiCollection, or None when SoundCloud refuses or the endpoint
+        is unknown (callers skip the section).
+        """
+        try:
+            return self.call("/users/%s/%s?limit=%d" % (
+                urllib.parse.quote(str(user_id)), section, limit))
+        except Exception:
+            return None
+
     def play_history(self, limit=50):
         """
         Returns the authenticated user's recently played tracks
@@ -862,6 +899,7 @@ class ApiV2(ApiInterface):
                 elif kind == "user":
                     user = User(id=item["id"], label=item["username"])
                     user.label2 = item.get("full_name", "")
+                    user.round = True
                     user.thumb = self._get_thumbnail(item, self.thumbnail_size)
                     user.fanart = self._get_user_banner(item)
                     user.info = {
@@ -958,8 +996,14 @@ class ApiV2(ApiInterface):
         track.thumb = self._get_thumbnail(item, self.thumbnail_size)
         track.fanart = track.thumb  # Artwork doubles as fanart for detail views.
         track.media = self._extract_media_url(item)
+        user = item.get("user") if isinstance(item.get("user"), dict) else {}
         track.info = {
             "artist": artist,
+            # Uploader: the "See the artist" menu, the artist station
+            # and the "Station discoveries" home row need its id.
+            "user_id": user.get("id"),
+            "username": user.get("username", ""),
+            "user_avatar": self._get_thumbnail(user, 500) if user else None,
             "album": album,
             "genre": item.get("genre", None),
             "date": item.get("display_date", None),

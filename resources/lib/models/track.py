@@ -113,6 +113,11 @@ class Track(ListItem):
             # instead (see _sync_playing_marker_property in
             # ui/window.py).
             list_item.setProperty("playing_marker", str(self.id))
+        if self.info.get("user_id"):
+            list_item.setProperty("soundcloud.user_id", str(self.info["user_id"]))
+            list_item.setProperty(
+                "soundcloud.username", self.info.get("username") or ""
+            )
         if self.info.get("waveform_url"):
             list_item.setProperty(
                 "soundcloud.waveform_url", self.info["waveform_url"]

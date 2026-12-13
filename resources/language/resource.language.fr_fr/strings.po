@@ -930,3 +930,79 @@ msgstr "Aucun jeton"
 msgctxt "#30439"
 msgid "Unusual format: SoundCloud tokens look like 2-123456-123456789-AbCd…"
 msgstr "Format inhabituel : un jeton SoundCloud ressemble à 2-123456-123456789-AbCd…"
+
+msgctxt "#30440"
+msgid "Station discoveries"
+msgstr "Découvertes par station"
+
+msgctxt "#30441"
+msgid "See the artist"
+msgstr "Voir l'artiste"
+
+msgctxt "#30442"
+msgid "Similar tracks"
+msgstr "Titres similaires"
+
+msgctxt "#30443"
+msgid "Track station"
+msgstr "Station du titre"
+
+msgctxt "#30444"
+msgid "Artist station"
+msgstr "Station de l'artiste"
+
+msgctxt "#30445"
+msgid "Open the player"
+msgstr "Ouvrir le lecteur"
+
+msgctxt "#30446"
+msgid "Based on %s"
+msgstr "Basé sur %s"
+
+msgctxt "#30447"
+msgid "Start the station"
+msgstr "Lancer la station"
+
+msgctxt "#30448"
+msgid "%s followers · %s following · %s tracks"
+msgstr "%s abonnés · %s abonnements · %s titres"
+
+msgctxt "#30449"
+msgid "Similar tracks: %s"
+msgstr "Titres similaires : %s"
+
+msgctxt "#30450"
+msgid "Nothing is playing"
+msgstr "Aucune lecture en cours"
+
+msgctxt "#30451"
+msgid "STATION"
+msgstr "STATION"
+
+msgctxt "#30452"
+msgid "Home page cache"
+msgstr "Cache de l'accueil"
+
+msgctxt "#30453"
+msgid "How long the home rows are kept: coming back to the home page shows them at once instead of reloading them. Rows built from your listening history refresh in the background after you played tracks. Selecting Home while already on it reloads everything."
+msgstr "Durée de conservation des rangées de l'accueil : en revenant sur l'accueil, elles s'affichent aussitôt au lieu d'être rechargées. Les rangées tirées de votre historique se mettent à jour en arrière-plan après une écoute. Choisir Accueil quand on y est déjà recharge tout."
+
+msgctxt "#30454"
+msgid "Off"
+msgstr "Désactivé"
+
+msgctxt "#30455"
+msgid "5 minutes"
+msgstr "5 minutes"
+
+msgctxt "#30456"
+msgid "15 minutes"
+msgstr "15 minutes"
+
+msgctxt "#30457"
+msgid "30 minutes"
+msgstr "30 minutes"
+
+msgctxt "#30458"
+msgid "1 hour"
+msgstr "1 heure"

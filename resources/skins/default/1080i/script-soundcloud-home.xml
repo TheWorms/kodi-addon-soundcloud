@@ -369,6 +369,45 @@
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
 </control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
     <left>0</left>
@@ -479,6 +518,45 @@
     <texture colordiffuse="FFFF5500">white.png</texture>
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
+</control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
 </control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
@@ -640,6 +718,45 @@
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
 </control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
     <left>0</left>
@@ -750,6 +867,45 @@
     <texture colordiffuse="FFFF5500">white.png</texture>
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
+</control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
 </control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
@@ -911,6 +1067,45 @@
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
 </control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
     <left>0</left>
@@ -1021,6 +1216,45 @@
     <texture colordiffuse="FFFF5500">white.png</texture>
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
+</control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
 </control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
@@ -1111,7 +1345,7 @@
                     <onleft>353</onleft>
                     <onright>353</onright>
                     <onup>352</onup>
-                    <ondown>521</ondown>
+                    <ondown>523</ondown>
                     <itemlayout width="240" height="260">
                 <control type="group">
                     <left>20</left>
@@ -1181,6 +1415,45 @@
     <texture colordiffuse="FFFF5500">white.png</texture>
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
+</control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
 </control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
@@ -1293,6 +1566,45 @@
     <visible>String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))</visible>
     <animation effect="zoom" start="100,35" end="100,100" center="164,164" time="560" pulse="true" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(playing_marker), Window(Home).Property(soundcloud.playing_marker))">Conditional</animation>
 </control>
+<!-- Station / artist: round avatar over a dark square, with a
+     "STATION" tag on station tiles (6.1.0). -->
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>200</width>
+    <height>180</height>
+    <texture colordiffuse="FF111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>10</left>
+    <top>0</top>
+    <width>180</width>
+    <height>180</height>
+    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[ListItem.Art(thumb)]</texture>
+    <aspectratio>scale</aspectratio>
+    <visible>String.IsEqual(ListItem.Property(shape),round)</visible>
+</control>
+<control type="image">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <texture colordiffuse="E6111111">white.png</texture>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
+<control type="label">
+    <left>50</left>
+    <top>140</top>
+    <width>100</width>
+    <height>28</height>
+    <label>[B]$ADDON[plugin.audio.soundcloud 30451][/B]</label>
+    <font>font10</font>
+    <textcolor>FFFF5500</textcolor>
+    <align>center</align>
+    <aligny>center</aligny>
+    <visible>String.IsEqual(ListItem.Property(station),true)</visible>
+</control>
 <!-- "See more" card ending a home row: replaces the cover. -->
 <control type="image">
     <left>0</left>
@@ -1376,7 +1688,7 @@
                 <onleft>110</onleft>
                 <onright>354</onright>
                 <onup>110</onup>
-                <ondown>521</ondown>
+                <ondown>523</ondown>
                 <scrolltime tween="sine" easing="out">300</scrolltime>
                 <!-- Row style follows the design demo: a dark card per
                      track (#252525), cover 84x84, white title, grey
@@ -1898,6 +2210,75 @@
             <height>880</height>
             <visible>!String.IsEmpty(Window.Property(page)) + !String.IsEqual(Window.Property(page),home)</visible>
 
+            <!-- Artist page header (6.1.0): banner, round avatar, name,
+                 counters. The page containers are pushed down by the
+                 header height from window.py (_apply_page_offset). -->
+            <control type="group">
+                <left>0</left>
+                <top>0</top>
+                <width>1660</width>
+                <height>280</height>
+                <visible>String.IsEqual(Window.Property(page),artist)</visible>
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>1640</width>
+                    <height>280</height>
+                    <texture colordiffuse="FF1E1E1E">white.png</texture>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>1640</width>
+                    <height>280</height>
+                    <texture>$INFO[Window.Property(artist_banner)]</texture>
+                    <aspectratio>scale</aspectratio>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>1640</width>
+                    <height>280</height>
+                    <texture colordiffuse="99000000">white.png</texture>
+                </control>
+                <control type="image">
+                    <left>36</left>
+                    <top>40</top>
+                    <width>200</width>
+                    <height>200</height>
+                    <texture diffuse="circle-mask.png" fallback="cover-placeholder.png">$INFO[Window.Property(artist_avatar)]</texture>
+                    <aspectratio>scale</aspectratio>
+                </control>
+                <control type="label">
+                    <left>270</left>
+                    <top>78</top>
+                    <width>1340</width>
+                    <height>60</height>
+                    <label>[B]$INFO[Window.Property(artist_name)][/B]</label>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                </control>
+                <control type="label">
+                    <left>270</left>
+                    <top>140</top>
+                    <width>140</width>
+                    <height>30</height>
+                    <label>[B]ARTIST PRO[/B]</label>
+                    <font>font10</font>
+                    <textcolor>FFFF5500</textcolor>
+                    <visible>String.IsEqual(Window.Property(artist_pro),true)</visible>
+                </control>
+                <control type="label">
+                    <left>270</left>
+                    <top>176</top>
+                    <width>1340</width>
+                    <height>36</height>
+                    <label>$INFO[Window.Property(artist_stats)]</label>
+                    <font>font13</font>
+                    <textcolor>FFDDDDDD</textcolor>
+                </control>
+            </control>
+
             <!-- Vertical page list shown in the "list" layout. It is
                  filled with the exact same content as the card panel
                  (400) by _fill_page_list, so switching layouts live
@@ -1912,7 +2293,7 @@
                 <onleft>110</onleft>
                 <onright>401</onright>
                 <onup>401</onup>
-                <ondown>521</ondown>
+                <ondown>523</ondown>
                 <scrolltime tween="sine" easing="out">300</scrolltime>
                 <itemlayout width="1660" height="110">
                     <control type="group">
@@ -2380,7 +2761,7 @@
                 <onleft>110</onleft>
                 <onright>400</onright>
                 <onup>400</onup>
-                <ondown>521</ondown>
+                <ondown>523</ondown>
                 <itemlayout width="240" height="320">
                 <control type="group">
                     <left>20</left>
@@ -2666,6 +3047,88 @@
                     <textcolor>FFA8A8A8</textcolor>
                 </control>
 
+                <!-- Shortcuts shown when the focus comes down on the bar
+                     (6.1.0): open the fullscreen player, similar tracks,
+                     the artist's page. Hidden but focusable otherwise. -->
+                <control type="image">
+                    <left>890</left>
+                    <top>0</top>
+                    <width>1030</width>
+                    <height>100</height>
+                    <texture colordiffuse="FF1B1B1B">white.png</texture>
+                    <visible>Control.HasFocus(523) | Control.HasFocus(524) | Control.HasFocus(525)</visible>
+                </control>
+                <control type="image">
+                    <left>260</left>
+                    <top>0</top>
+                    <width>1660</width>
+                    <height>2</height>
+                    <texture>orange.png</texture>
+                    <visible>Control.HasFocus(523) | Control.HasFocus(524) | Control.HasFocus(525)</visible>
+                </control>
+                <control type="button" id="523">
+                    <left>910</left>
+                    <top>22</top>
+                    <width>280</width>
+                    <height>56</height>
+                    <label>$ADDON[plugin.audio.soundcloud 30445]</label>
+                    <font>font13</font>
+                    <textcolor>FFDDDDDD</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <texturefocus colordiffuse="FFFF5500">white.png</texturefocus>
+                    <texturenofocus colordiffuse="FF2A2A2A">white.png</texturenofocus>
+                    <visible allowhiddenfocus="true">Control.HasFocus(523) | Control.HasFocus(524) | Control.HasFocus(525)</visible>
+                    <onleft>525</onleft>
+                    <onright>524</onright>
+                    <onup condition="String.IsEqual(Window.Property(page),home) + String.IsEqual(Window.Property(layout),list)">354</onup>
+                    <onup condition="String.IsEqual(Window.Property(page),home)">350</onup>
+                    <onup condition="String.IsEqual(Window.Property(layout),list)">401</onup>
+                    <onup>400</onup>
+                </control>
+                <control type="button" id="524">
+                    <left>1206</left>
+                    <top>22</top>
+                    <width>280</width>
+                    <height>56</height>
+                    <label>$ADDON[plugin.audio.soundcloud 30442]</label>
+                    <font>font13</font>
+                    <textcolor>FFDDDDDD</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <texturefocus colordiffuse="FFFF5500">white.png</texturefocus>
+                    <texturenofocus colordiffuse="FF2A2A2A">white.png</texturenofocus>
+                    <visible allowhiddenfocus="true">Control.HasFocus(523) | Control.HasFocus(524) | Control.HasFocus(525)</visible>
+                    <onleft>523</onleft>
+                    <onright>525</onright>
+                    <onup condition="String.IsEqual(Window.Property(page),home) + String.IsEqual(Window.Property(layout),list)">354</onup>
+                    <onup condition="String.IsEqual(Window.Property(page),home)">350</onup>
+                    <onup condition="String.IsEqual(Window.Property(layout),list)">401</onup>
+                    <onup>400</onup>
+                </control>
+                <control type="button" id="525">
+                    <left>1502</left>
+                    <top>22</top>
+                    <width>260</width>
+                    <height>56</height>
+                    <label>$ADDON[plugin.audio.soundcloud 30441]</label>
+                    <font>font13</font>
+                    <textcolor>FFDDDDDD</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <texturefocus colordiffuse="FFFF5500">white.png</texturefocus>
+                    <texturenofocus colordiffuse="FF2A2A2A">white.png</texturenofocus>
+                    <visible allowhiddenfocus="true">Control.HasFocus(523) | Control.HasFocus(524) | Control.HasFocus(525)</visible>
+                    <onleft>524</onleft>
+                    <onright>523</onright>
+                    <onup condition="String.IsEqual(Window.Property(page),home) + String.IsEqual(Window.Property(layout),list)">354</onup>
+                    <onup condition="String.IsEqual(Window.Property(page),home)">350</onup>
+                    <onup condition="String.IsEqual(Window.Property(layout),list)">401</onup>
+                    <onup>400</onup>
+                </control>
                 <!-- Controls (visible only when miniplayer=controls) -->
                 <control type="group">
                     <visible>String.IsEqual(Window.Property(miniplayer),controls)</visible>
@@ -2790,7 +3253,7 @@
 
                 <!-- COMPACT MODE: just cover + title + artist + a wide progress bar -->
                 <control type="group">
-                    <visible>String.IsEqual(Window.Property(miniplayer),compact)</visible>
+                    <visible>String.IsEqual(Window.Property(miniplayer),compact) + !Control.HasFocus(523) + !Control.HasFocus(524) + !Control.HasFocus(525)</visible>
 
                     <!-- Time on left -->
                     <control type="label">
@@ -2837,5 +3300,52 @@
             </control>
         </control>
 
+        <!-- ============================================================ -->
+        <!-- LOADING OVERLAY (6.1.0): same look as the splash screen,     -->
+        <!-- drawn above everything until the home rows are filled.       -->
+        <!-- Visible while Window.Property(ready) is unset, i.e. from the -->
+        <!-- very first frame: the splash hands over to it without a gap, -->
+        <!-- and the home page never shows up empty. window.py sets       -->
+        <!-- ready=true once the rows are in (15 s at most).              -->
+        <!-- ============================================================ -->
+        <control type="group">
+            <visible>!String.IsEqual(Window.Property(ready),true)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1920</width>
+                <height>1080</height>
+                <texture>black.png</texture>
+            </control>
+            <control type="label">
+                <left>0</left>
+                <top>420</top>
+                <width>1920</width>
+                <height>80</height>
+                <align>center</align>
+                <font>font13_title</font>
+                <textcolor>FFFF5500</textcolor>
+                <label>SoundCloud</label>
+            </control>
+            <control type="image">
+                <left>912</left>
+                <top>520</top>
+                <width>96</width>
+                <height>96</height>
+                <texture>spinner.png</texture>
+                <aspectratio>keep</aspectratio>
+                <animation effect="rotate" start="0" end="360" center="auto" time="1200" loop="true" condition="true">Conditional</animation>
+            </control>
+            <control type="label">
+                <left>0</left>
+                <top>640</top>
+                <width>1920</width>
+                <height>40</height>
+                <align>center</align>
+                <font>font13</font>
+                <textcolor>FFAAAAAA</textcolor>
+                <label>$ADDON[plugin.audio.soundcloud 30248]</label>
+            </control>
+        </control>
     </controls>
 </window>

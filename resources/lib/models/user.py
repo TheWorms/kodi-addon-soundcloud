@@ -9,6 +9,7 @@ followers = xbmcaddon.Addon().getLocalizedString(30904)
 
 class User(ListItem):
     thumb = ""
+    round = False
     fanart = ""
     info = {}
 
@@ -23,6 +24,10 @@ class User(ListItem):
 
         list_item.setIsFolder(True)
         list_item.setProperty("isPlayable", "false")
+        list_item.setProperty("soundcloud.user_id", str(self.id))
+        list_item.setProperty("soundcloud.username", self.label or "")
+        if self.round:
+            list_item.setProperty("shape", "round")
 
         # Kodi 20+ InfoTagMusic API — see rationale in track.py.
         # Artists map to mediatype="artist" so music-oriented skins

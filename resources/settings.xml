@@ -39,6 +39,20 @@
                     </constraints>
                     <control type="spinner" format="string"/>
                 </setting>
+                <setting id="ui.home_cache" type="integer" label="30452" help="30453">
+                    <level>0</level>
+                    <default>15</default>
+                    <constraints>
+                        <options>
+                            <option label="30454">0</option>
+                            <option label="30455">5</option>
+                            <option label="30456">15</option>
+                            <option label="30457">30</option>
+                            <option label="30458">60</option>
+                        </options>
+                    </constraints>
+                    <control type="spinner" format="string"/>
+                </setting>
             </group>
             <group id="2" label="30170">
                 <setting id="row1.type" type="string" label="30171" help="">
@@ -56,6 +70,7 @@
                             <option label="30384">based</option>
                             <option label="30385">curated</option>
                             <option label="30386">buzzing</option>
+                            <option label="30440">stations</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string"/>
@@ -75,6 +90,7 @@
                             <option label="30384">based</option>
                             <option label="30385">curated</option>
                             <option label="30386">buzzing</option>
+                            <option label="30440">stations</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string"/>
@@ -94,6 +110,7 @@
                             <option label="30384">based</option>
                             <option label="30385">curated</option>
                             <option label="30386">buzzing</option>
+                            <option label="30440">stations</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string"/>
@@ -113,6 +130,7 @@
                             <option label="30384">based</option>
                             <option label="30385">curated</option>
                             <option label="30386">buzzing</option>
+                            <option label="30440">stations</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string"/>
