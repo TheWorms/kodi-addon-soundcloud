@@ -55,6 +55,14 @@ def fake_window():
     w.api._get_thumbnail.return_value = "https://i1.sndcdn.com/avatar-t500x500.jpg"
     w.api._get_user_banner.return_value = "https://i1.sndcdn.com/visuals.jpg"
     w._count = window.SoundCloudHomeWindow._count
+    # 6.1.1: the history-based rows share one play-history call.
+    import threading
+    home = window.SoundCloudHomeWindow
+    w._history_lock = threading.Lock()
+    w._history_shared = None
+    w.HISTORY_SHARED_LIMIT = home.HISTORY_SHARED_LIMIT
+    w.HISTORY_SHARE_SECONDS = home.HISTORY_SHARE_SECONDS
+    w._play_history = lambda n: home._play_history(w, n)
     return w
 
 
@@ -212,7 +220,7 @@ class HomeCacheTestCase(TestCase):
             self.calls.append(row_type)
             return collection(["%s-%d" % (row_type, len(self.calls))])
 
-        w._fetch_home_section.side_effect = fetch
+        w._fetch_home_section_ex.side_effect = lambda t, n: (fetch(t, n), True)
         return w
 
     def rows(self, w, configs, force=False):

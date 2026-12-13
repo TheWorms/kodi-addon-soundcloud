@@ -528,6 +528,9 @@ class ApiV2TestCase(TestCase):
         # Call 1: triggers first 401
         self.api._do_request("/endpoint1", {})
         self.assertFalse(getattr(self.api, "_token_invalid", False))
+        # The second refusal comes later than the incident window
+        # (6.1.1: refusals received together count as one incident).
+        self.api._auth_incident_ts -= self.api.AUTH_INCIDENT_WINDOW + 1
 
         # Call 2: triggers second 401, token now disabled
         self.api._do_request("/endpoint2", {})

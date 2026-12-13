@@ -1,5 +1,7 @@
 import json
 import os
+import threading
+
 import xbmcvfs
 
 
@@ -18,9 +20,32 @@ class VFS:
             return None
 
     def write(self, filename, string):
+        """
+        Write through a temporary file renamed over the target: a
+        reader (another thread of the window, the service, a plugin
+        call) never sees a half-written file, and a write cut short
+        (Kodi stopped, disk full) leaves the previous content intact.
+        Returns the file path, or False when nothing was written.
+        """
         filepath = os.path.join(self.path, filename)
-        with xbmcvfs.File(filepath, "w") as file:
-            return filepath if file.write(string) else False
+        directory, base = os.path.split(filepath)
+        tmppath = os.path.join(directory, ".tmp-%s-%d-%d" % (
+            base, os.getpid(), threading.get_ident()))
+        try:
+            with xbmcvfs.File(tmppath, "w") as file:
+                written = file.write(string)
+        except Exception:
+            written = False
+        if not written:
+            xbmcvfs.delete(tmppath)
+            return False
+        if not xbmcvfs.rename(tmppath, filepath):
+            # Some file systems refuse to rename over an existing file.
+            xbmcvfs.delete(filepath)
+            if not xbmcvfs.rename(tmppath, filepath):
+                xbmcvfs.delete(tmppath)
+                return False
+        return filepath
 
     def delete(self, filename):
         filepath = os.path.join(self.path, filename)

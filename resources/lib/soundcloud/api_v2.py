@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+import threading
 import time
 import requests
 import urllib.parse
@@ -27,6 +28,12 @@ class ApiV2(ApiInterface):
     api_cache = {
         "discover": 120  # 2 hours
     }
+    # Refusals (401/403) received within this many seconds of the
+    # first one count as ONE incident: the home page loads its rows in
+    # parallel, and a single SoundCloud hiccup answered to 2-3 calls at
+    # once used to disable the token for the whole session.
+    AUTH_INCIDENT_WINDOW = 3.0
+    _auth_lock = threading.Lock()
     thumbnail_size = 500
 
     def __init__(self, settings, lang, cache):
@@ -577,8 +584,18 @@ class ApiV2(ApiInterface):
         if cache:
             cached_response = self.cache.get(cache_key, cache)
             if cached_response:
-                xbmc.log("plugin.audio.soundcloud::ApiV2() Cache hit", xbmc.LOGDEBUG)
-                return json.loads(cached_response)
+                try:
+                    response = json.loads(cached_response)
+                    xbmc.log("plugin.audio.soundcloud::ApiV2() Cache hit",
+                             xbmc.LOGDEBUG)
+                    return response
+                except ValueError:
+                    # Damaged cache entry (write cut short by an older
+                    # version): drop it and ask SoundCloud again.
+                    try:
+                        self.cache.vfs.delete(cache_key)
+                    except Exception:
+                        pass
 
         # Send the request, measuring how long it took.
         import time
@@ -663,7 +680,17 @@ class ApiV2(ApiInterface):
             # backend deploy, rate limit window). Marking it dead on
             # the first 401 was way too aggressive and likely the cause
             # of the "token disconnects all the time" complaint.
-            self._consecutive_401 = getattr(self, "_consecutive_401", 0) + 1
+            # Refusals arriving together (parallel calls) are one
+            # incident; a token that keeps failing still reaches 2
+            # incidents a few seconds later.
+            with ApiV2._auth_lock:
+                now = time.time()
+                count = getattr(self, "_consecutive_401", 0)
+                if (count == 0 or now - getattr(self, "_auth_incident_ts", 0.0)
+                        > self.AUTH_INCIDENT_WINDOW):
+                    count += 1
+                    self._auth_incident_ts = now
+                self._consecutive_401 = count
 
             xbmc.log(
                 "plugin.audio.soundcloud::ApiV2() Authentication failed (HTTP %d) on %s. "

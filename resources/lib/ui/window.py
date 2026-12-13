@@ -1754,6 +1754,10 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         self._home_cache = {}
         self._home_cache_lock = threading.Lock()
         self._home_history_dirty = False
+        # One play-history call shared by the rows that read it (see
+        # _play_history): (fetch time, collection) or None.
+        self._history_lock = threading.Lock()
+        self._history_shared = None
         self._startup_track_id = kwargs.get("startup_track_id")
         self._startup_track_source = kwargs.get("startup_track_source")
 
@@ -2501,72 +2505,97 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
     # Page rendering
     # =====================================================================
 
-    def _home_restore(self, control_id):
-        """Back target: the home page with the focus on control_id."""
-        def restore():
-            self._show_home()
-            try:
-                self.setFocusId(control_id)
-            except Exception:
-                pass
-        return restore
+    # Window properties that describe a page (title bar, empty-page
+    # notice, artist header): saved by _page_snapshot and put back
+    # when Back returns to that page.
+    PAGE_PROPERTIES = (
+        "page", "title", "subtitle", "page_empty",
+        "artist_name", "artist_avatar", "artist_banner",
+        "artist_pro", "artist_stats",
+    )
 
     def _push_nav_state(self):
         """
-        Capture the current page state (page id, title, subtitle, page
-        list contents) and push a restoration callable on the nav stack.
-        Called before navigating deeper (e.g. opening a playlist) so
-        that Back can return to where the user was.
+        Push on the nav stack what Back needs to return to the current
+        page, with the cursor where it is now.
+
+        The home page is rebuilt by _show_home (cached rows). Every
+        other page is restored from a snapshot of what it shows: its
+        properties and the ListItems of the page containers. Back then
+        lands on the real previous page (Likes -> Similar tracks ->
+        Artist -> Back -> Similar tracks), instantly, without calling
+        SoundCloud again nor reopening the search keyboard.
         """
         current_page = self.getProperty("page") or "home"
-        current_title = self.getProperty("title") or ""
-        current_subtitle = self.getProperty("subtitle") or ""
-        # We don't capture the page-list collection itself — for the most
-        # common case (Playlists -> playlist tracks -> Back), the previous
-        # state was "show_playlists" which we re-trigger via the helper.
-        if current_page == "playlists":
-            self._nav_stack.append(self._show_playlists)
-        elif current_page == "likes":
-            self._nav_stack.append(self._show_likes)
-        elif current_page == "following":
-            self._nav_stack.append(self._show_following)
-        elif current_page == "stations":
-            self._nav_stack.append(self._show_stations)
-        elif current_page == "search":
-            self._nav_stack.append(self._show_search)
-        elif current_page == "home":
-            self._nav_stack.append(self._show_home)
-        elif current_page == "artist":
-            artist_id = self._artist_id
-            self._nav_stack.append(lambda: self._show_artist(artist_id))
-        elif current_page == "browse":
-            # Nested browse (e.g. user -> tracks). Restoring this is
-            # tricky because we'd need to re-call the original API path.
-            # For now we just go back to home rather than re-fetching;
-            # users can re-navigate if needed. Better than dropping out
-            # of the addon entirely.
-            self._nav_stack.append(self._show_home)
-        else:
-            self._nav_stack.append(self._show_home)
-
-        # Back must also put the cursor back where it was (the row and
-        # the item of the home page, the item of the previous page):
-        # the pages re-render their lists, and the focus used to stay
-        # on the now hidden page container - no cursor at all.
         focus_id, position = self._focus_state()
-        restore = self._nav_stack.pop()
+        if current_page == "home":
+            def restore():
+                self._show_home()
+                self._restore_focus(focus_id, position)
+        else:
+            snapshot = self._page_snapshot()
 
-        def restore_with_focus():
-            restore()
-            self._restore_focus(focus_id, position)
-
-        self._nav_stack.append(restore_with_focus)
+            def restore():
+                self._restore_page_snapshot(snapshot)
+                self._restore_focus(focus_id, position)
+        self._nav_stack.append(restore)
 
         xbmc.log(
             "plugin.audio.soundcloud::HomeWindow pushed nav state '%s' "
             "(stack depth %d)" % (current_page, len(self._nav_stack)),
             xbmc.LOGINFO,
         )
+
+    def _page_snapshot(self):
+        """What the current (non-home) page shows, for Back."""
+        props = {}
+        for name in self.PAGE_PROPERTIES:
+            try:
+                props[name] = self.getProperty(name) or ""
+            except Exception:
+                props[name] = ""
+        with self._lists_lock:
+            lists = {
+                control_id: list(self._lists.get(control_id) or [])
+                for control_id in (ID_PAGE_LIST, ID_PAGE_LIST_L)
+            }
+            more = {
+                control_id: self._list_more.get(control_id, False)
+                for control_id in (ID_PAGE_LIST, ID_PAGE_LIST_L)
+            }
+        return {
+            "props": props,
+            "lists": lists,
+            "more": more,
+            "next_href": self._next_href,
+            "artist_id": self._artist_id,
+        }
+
+    def _restore_page_snapshot(self, snapshot):
+        """Show a page saved by _page_snapshot again. The same ListItems
+        are re-added to the containers, as _refresh_playing_markers
+        does, so positions and onClick targets stay the same."""
+        for name, value in snapshot["props"].items():
+            self.setProperty(name, value)
+        self._next_href = snapshot["next_href"]
+        self._artist_id = snapshot["artist_id"]
+        self._apply_page_offset()
+        with self._lists_lock:
+            for control_id, items in snapshot["lists"].items():
+                self._lists[control_id] = list(items)
+                self._list_more[control_id] = snapshot["more"].get(
+                    control_id, False)
+                try:
+                    control = self.getControl(control_id)
+                    control.reset()
+                    for _, list_item in items:
+                        control.addItem(list_item)
+                except Exception as e:
+                    xbmc.log(
+                        "plugin.audio.soundcloud::HomeWindow page restore "
+                        "failed on %d: %s" % (control_id, str(e)),
+                        xbmc.LOGWARNING,
+                    )
 
     def _set_ready(self):
         """Hide the loading overlay of the home window."""
@@ -2589,10 +2618,51 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
                 position = -1
         return focus_id, position
 
+    def _focus_allowed(self, focus_id):
+        """
+        Can focus_id get the cursor on the page shown now? Kodi accepts
+        setFocusId on a hidden control and then shows no cursor at all:
+        the rows only exist on the home page, the page containers only
+        on the other pages, each container only in its layout.
+        """
+        page = self.getProperty("page") or "home"
+        on_home = page == "home"
+        list_layout = self.getProperty("layout") == "list"
+        if focus_id in ID_ROW_LISTS:
+            index = ID_ROW_LISTS.index(focus_id) + 1
+            return (on_home and not list_layout
+                    and self.getProperty("row%d_visible" % index) == "true"
+                    and bool(self._lists.get(focus_id)))
+        if focus_id == ID_HOME_LIST:
+            return on_home and list_layout and bool(self._lists.get(focus_id))
+        if focus_id in (ID_PAGE_LIST, ID_PAGE_LIST_L):
+            wanted = ID_PAGE_LIST_L if list_layout else ID_PAGE_LIST
+            return (not on_home and focus_id == wanted
+                    and bool(self._lists.get(focus_id)))
+        if focus_id in (ID_MP_PREV, ID_MP_PLAY, ID_MP_NEXT) + ID_MP_SHORTCUTS:
+            return (self.getProperty("miniplayer") or "compact") != "off"
+        return True
+
+    def _default_focus(self):
+        """Where the cursor goes when the remembered control cannot
+        take it: the content of the page, else the side menu."""
+        page = self.getProperty("page") or "home"
+        list_layout = self.getProperty("layout") == "list"
+        if page == "home":
+            candidates = (ID_HOME_LIST,) if list_layout else ID_ROW_LISTS
+        else:
+            candidates = (ID_PAGE_LIST_L if list_layout else ID_PAGE_LIST,)
+        for control_id in candidates:
+            if self._focus_allowed(control_id):
+                return control_id
+        return ID_NAV_HOME
+
     def _restore_focus(self, focus_id, position):
-        """Focus focus_id again and select position in it (lists)."""
-        if not focus_id:
-            return
+        """Focus focus_id again and select position in it (lists).
+        Falls back to the page content, or the side menu, when that
+        control is hidden on the page shown now."""
+        if not focus_id or not self._focus_allowed(focus_id):
+            focus_id, position = self._default_focus(), -1
         try:
             self.setFocusId(focus_id)
             if position >= 0:
@@ -2835,6 +2905,39 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         "mixed for you", "mixed-for-you", "your mixes", "daily drops",
     )
 
+    # Play history shared between the home rows that read it.
+    HISTORY_SHARED_LIMIT = 50
+    HISTORY_SHARE_SECONDS = 5.0
+
+    def _play_history(self, limit):
+        """
+        The user's play history, fetched ONCE for the rows that read it
+        ("Recently played", "Mixed for you", "Station discoveries"):
+        the home loads its rows in parallel and each one used to ask
+        SoundCloud for the same history. The first caller fetches it,
+        the others wait for that answer; it is re-fetched when older
+        than a few seconds. Returns a copy cut to limit (None when the
+        history is unavailable).
+        """
+        with self._history_lock:
+            shared = self._history_shared
+            if (shared is None
+                    or time.time() - shared[0] > self.HISTORY_SHARE_SECONDS):
+                shared = (time.time(),
+                          self.api.play_history(self.HISTORY_SHARED_LIMIT))
+                self._history_shared = shared
+        history = shared[1]
+        if history is None or not history.items:
+            return history
+        copy = ApiCollection()
+        copy.items = list(history.items[:limit])
+        copy.load = []
+        # A cut copy has no valid next page link (it would skip the
+        # tracks between limit and the shared size).
+        copy.next_href = (history.next_href
+                          if len(history.items) <= limit else None)
+        return copy
+
     def _foryou_collection(self, limit):
         """
         Content of the "Mixed for you" row, in order of preference:
@@ -2845,7 +2948,7 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         The source used is logged so a duplicated-looking row can be
         explained from kodi.log.
         """
-        history = self.api.play_history(limit)
+        history = self._play_history(self.HISTORY_SHARED_LIMIT)
         if history is not None and history.items:
             mix = self._build_foryou_mix(history, limit)
             if mix is not None and mix.items:
@@ -2890,21 +2993,34 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         picked_ids = set()
         per_seed = 8
         max_seeds = 6
-        for seed in history.items[:max_seeds]:
-            if len(picked) >= limit:
-                break
-            seed_id = getattr(seed, "id", None)
-            if not seed_id:
-                continue
+        seed_ids = [
+            seed.id for seed in history.items[:max_seeds]
+            if getattr(seed, "id", None)
+        ]
+
+        def related_of(seed_id):
             try:
-                related = self.api.related_tracks(seed_id, limit=per_seed)
+                return self.api.related_tracks(seed_id, limit=per_seed)
             except Exception as e:
                 xbmc.log(
                     "plugin.audio.soundcloud::HomeWindow foryou seed "
                     "%s failed: %s" % (seed_id, str(e)),
                     xbmc.LOGDEBUG,
                 )
-                continue
+                return None
+
+        # The related-tracks calls run IN PARALLEL (they used to run
+        # one after the other: this row set the length of the loading
+        # screen); the results are merged in seed order, as before.
+        results = []
+        if seed_ids:
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=len(seed_ids)) as pool:
+                results = list(pool.map(related_of, seed_ids))
+        for related in results:
+            if len(picked) >= limit:
+                break
             for cand in (related.items if related is not None else []):
                 if len(picked) >= limit:
                     break
@@ -3032,19 +3148,30 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
 
             with ThreadPoolExecutor(max_workers=len(missing)) as pool:
                 futures = {
-                    row_type: pool.submit(self._fetch_home_section, row_type, limit)
+                    row_type: pool.submit(self._fetch_home_section_ex,
+                                          row_type, limit)
                     for row_type in missing
                 }
             for row_type, future in futures.items():
                 try:
-                    collection = future.result()
+                    collection, real = future.result()
                 except Exception:
-                    collection = None
-                rows[row_type] = collection
-                if collection is not None and collection.items and ttl > 0:
-                    with self._home_cache_lock:
-                        self._home_cache[self._home_cache_key(row_type, limit)] = (
-                            time.time(), collection)
+                    collection, real = None, False
+                key = self._home_cache_key(row_type, limit)
+                if real and collection is not None and collection.items:
+                    rows[row_type] = collection
+                    if ttl > 0:
+                        with self._home_cache_lock:
+                            self._home_cache[key] = (time.time(), collection)
+                    continue
+                # Failed fetch, or trending shown in place of the row:
+                # keep what the row showed before, even past its
+                # lifetime, rather than caching the fallback for the
+                # whole cache lifetime (or emptying the row). The
+                # fallback is only shown when there is nothing else.
+                with self._home_cache_lock:
+                    entry = self._home_cache.get(key)
+                rows[row_type] = entry[1] if entry else collection
         return rows
 
     def _refresh_history_rows(self, row_configs, limit):
@@ -3064,7 +3191,22 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
 
         def run():
             try:
+                keys = {t: self._home_cache_key(t, limit) for t in stale}
+                with self._home_cache_lock:
+                    before = {
+                        t: (self._home_cache.get(key) or (0, None))[1]
+                        for t, key in keys.items()
+                    }
                 rows = self._home_rows(stale, limit, force=True)
+                # Only the rows that really got new content: a failed
+                # refresh keeps the row as it is (see _home_rows).
+                changed = [
+                    t for t in stale
+                    if rows.get(t) is not None and rows[t].items
+                    and rows[t] is not before.get(t)
+                ]
+                if not changed:
+                    return
                 if (self.getProperty("page") or "home") != "home":
                     return
                 if self.getProperty("layout") == "list":
@@ -3074,7 +3216,7 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
                 focus_id = self.getFocusId()
                 for idx, row_type in enumerate(row_configs):
                     list_id = ID_ROW_LISTS[idx]
-                    if row_type in stale and list_id != focus_id:
+                    if row_type in changed and list_id != focus_id:
                         self._fill_list(list_id, rows.get(row_type))
                         self._append_see_more(list_id, row_type, limit)
             except Exception as e:
@@ -3094,14 +3236,30 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         behaviour (trending when logged out or without a user id).
         Returns None when the fetch failed.
         """
+        return self._fetch_home_section_ex(row_type, limit, home_row=False)[0]
+
+    def _fetch_home_section_ex(self, row_type, limit, home_row=True):
+        """
+        (collection, real) for one home row: real is False when the
+        row fell back to the trending list (logged out, history not
+        answering...) or the fetch failed - such a result is shown but
+        never cached (see _home_rows). home_row=False for the row's
+        own page (See more), which pages through the full history.
+        """
         try:
             if row_type == "history":
                 # Recently played requires an OAuth token; falls
                 # through to the trending fallback when logged out.
                 if self.api.settings.get_oauth_token():
-                    history = self.api.play_history(limit)
+                    # Home rows share one history call with the other
+                    # history-based rows; the row page (See more) asks
+                    # for its own page size, with a next page link.
+                    history = (self._play_history(limit)
+                               if home_row
+                               and limit <= self.HISTORY_SHARED_LIMIT
+                               else self.api.play_history(limit))
                     if history is not None and history.items:
-                        return history
+                        return history, True
             elif row_type == "foryou":
                 # "Mixed for you" - local mix from play-history seeds,
                 # then SoundCloud's own shelf (see _foryou_collection),
@@ -3110,7 +3268,7 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
                 if self.api.settings.get_oauth_token():
                     collection = self._foryou_collection(limit)
                     if collection is not None and collection.items:
-                        return collection
+                        return collection, True
             elif row_type == "based":
                 # "More of what you like" / "Based on what you like".
                 collection = self.api.discover_section(
@@ -3118,26 +3276,26 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
                      "based on what you like", "based-on-what-you-like")
                 )
                 if collection is not None and collection.items:
-                    return collection
+                    return collection, True
             elif row_type == "curated":
                 # "Curated by SoundCloud" selection - anonymous OK.
                 collection = self.api.discover(
                     "soundcloud:selections:personalised-curated-global"
                 )
                 if collection is not None and collection.items:
-                    return collection
+                    return collection, True
             elif row_type == "stations":
                 if self.api.settings.get_oauth_token():
                     collection = self._station_discoveries(limit)
                     if collection is not None and collection.items:
-                        return collection
+                        return collection, True
             elif row_type == "buzzing":
                 # "Artists to watch out for" (Buzzing) - anonymous OK.
                 collection = self.api.discover(
                     "soundcloud:selections:buzzing"
                 )
                 if collection is not None and collection.items:
-                    return collection
+                    return collection, True
             if (row_type in ("likes", "playlists", "following")
                     and self.api.settings.get_oauth_token()):
                 user_id = self.api.get_my_user_id()
@@ -3145,29 +3303,29 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
                     if row_type == "likes":
                         return self.api.call(
                             "/users/%d/track_likes?limit=%d" % (user_id, limit)
-                        )
+                        ), True
                     if row_type == "playlists":
                         return self.api.call(
                             "/users/%d/playlists_without_albums?limit=%d"
                             % (user_id, limit)
-                        )
+                        ), True
                     return self.api.call(
                         "/users/%d/followings?limit=%d" % (user_id, limit)
-                    )
+                    ), True
             # Trending, or the fallback for the other rows when the
             # user is not logged in.
             return self.api.charts({
                 "kind": "trending",
                 "genre": self._trending_genre(),
                 "limit": limit,
-            })
+            }), row_type == "trending"
         except Exception as e:
             xbmc.log(
                 "plugin.audio.soundcloud::HomeWindow fetch_home_section "
                 "(%s) failed: %s" % (row_type, str(e)),
                 xbmc.LOGERROR,
             )
-            return None
+            return None, False
 
     def _see_more_item(self, row_type):
         """
@@ -3562,17 +3720,12 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         if list_item.getProperty("isSeeMore") == "true":
             row_type = list_item.getProperty("row_type") or ""
             if row_type in ROW_TYPES:
-                self._push_nav_state()
                 # Back lands on the row (tiles) or the home list (list
-                # layout) the user came from, not on the hidden page
-                # container.
-                if self._nav_stack and self._nav_stack[-1] == self._show_home:
-                    self._nav_stack[-1] = self._home_restore(control_id)
+                # layout) the user came from: _push_nav_state keeps
+                # the focused control and position.
+                self._push_nav_state()
                 self._show_row_page(row_type)
-                if self.getProperty("layout") == "list":
-                    self.setFocusId(ID_PAGE_LIST_L)
-                else:
-                    self.setFocusId(ID_PAGE_LIST)
+                self._focus_page()
             return
 
         # Handle the synthetic "Next page" item: load the next batch
@@ -3967,12 +4120,15 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
     # =====================================================================
 
     def _focus_page(self):
-        """Move the focus into the page container of the current layout."""
+        """Move the focus into the page container of the current layout
+        (the side menu when the page came back empty: a focused empty
+        container shows no cursor)."""
+        control_id = (ID_PAGE_LIST_L if self.getProperty("layout") == "list"
+                      else ID_PAGE_LIST)
+        if not self._lists.get(control_id):
+            control_id = ID_NAV_HOME
         try:
-            if self.getProperty("layout") == "list":
-                self.setFocusId(ID_PAGE_LIST_L)
-            else:
-                self.setFocusId(ID_PAGE_LIST)
+            self.setFocusId(control_id)
         except Exception:
             pass
 
@@ -4134,7 +4290,7 @@ class SoundCloudHomeWindow(xbmcgui.WindowXMLDialog):
         as on soundcloud.com's home page. Returns an ApiCollection or
         None (not logged in, empty history).
         """
-        history = self.api.play_history(50)
+        history = self._play_history(self.HISTORY_SHARED_LIMIT)
         if history is None or not history.items:
             return None
         collection = ApiCollection()
