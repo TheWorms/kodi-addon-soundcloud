@@ -7,7 +7,7 @@
 # Add-on SoundCloud pour [Kodi](https://github.com/xbmc/xbmc)
 
 <!-- version:auto -->
-**Version : 6.1.0**
+**Version : 6.1.1**
 <!-- /version:auto -->
 
 
